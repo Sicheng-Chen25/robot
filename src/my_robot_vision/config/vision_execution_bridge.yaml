@@ -43,18 +43,23 @@ reference:
   # 2026-06-26: 重测! pregrasp=observe 同一位姿, 取当前实测 TCP(旧值是过期 pregrasp)。
   pick_pre_base_xyz: [0.242646, 0.541928, 0.154775]
   # TCP position when robot is at urscript_preplace_joints, before applying offsets.
-  place_pre_base_xyz: [0.290575993, 0.474813149, 0.350253893]
+  # 2026-06-27: 旧值[0.290,...]过期(致place_delta超限). 用近preplace手摆TCP估计; 实测preplace后可再校准
+  place_pre_base_xyz: [-0.1254, 0.3891, 0.3051]
 
 placement:
   # Base-frame coordinate of blueprint origin on the place area.
   # Usually teach this once by putting tool0 above the assembly origin.
-  assembly_origin_base_xyz: [0.290575993, 0.474813149, 0.350253893]
+  # 2026-06-27: = 用户手摆的装配中心(origin本身, 落点=origin+place_plan+place_offset)
+  assembly_origin_base_xyz: [-0.1254, 0.3891, 0.3051]
   # Optional extra correction for all placement positions.
   # Because execution_axis.flip_x/flip_y are true, increasing X/Y here moves
   # the generated final place offset right/forward on the current table.
   # 2026-05-26: X +0.005 m moves place 0.5 cm right; Y already +0.005 m
   # moves place 0.5 cm forward.
-  place_offset_xyz: [0.033, 0.02246, 0.080]
+  # 2026-06-27: Y +0.005 放置往前一点点 (0.02246 -> 0.02746)
+  # 2026-06-27: Y +0.002 放置再往前 2mm (0.02746 -> 0.02946)
+  # 2026-06-27: Y +0.001 放置再往前 1mm (0.02946 -> 0.03046)
+  place_offset_xyz: [0.033, 0.03046, 0.080]
 
 pick:
   # For first real tests keep z from the taught pose. Use camera x/y/yaw first.
@@ -64,7 +69,11 @@ pick:
   # gripper geometry; tune in 5 mm steps after the camera extrinsic is sane.
   # 2026-06-26: XY 归零(旧值是为旧错标定凑的); 保留 z=0.050 抓取高度(与相机xy无关, use_vision_z=false)。
   # 2026-06-26: flip 修对后清零 xy 残余补偿(之前那个是在 flip 错关的镜像状态下测的, 无效)。保留 z=0.050。
+  # 2026-06-27: 撤回 base 系 Y 偏移(改用对象系长轴偏移 long_axis_offset_m)
   pick_offset_xyz: [0.0, 0.0, 0.050]
+  # 沿物体长轴(绿轴/Y)平移抓取点(FoundationPose origin 偏离几何中心时用); 用户确认中心准 -> 归零
+  # 2026-06-27: 撤回(误差是基座系的, 不该用对象系修); 留接口备用
+  long_axis_offset_m: 0.0
   # Final grasp height = generated pre-grasp height - descend.
   # 2026-05-26: increased from 0.090 to 0.140 to lower the grasp 5.0 cm.
   # 2026-06-26: 0.179 -> 0.129 抬高抓取 5cm(实测偏低 5cm)。
@@ -75,7 +84,10 @@ pick:
 place:
   # Final place height = generated pre-place height - descend.
   # 2026-05-26: increased from 0.145 to 0.155 to place 1.0 cm lower.
-  descend: 0.1615 #0.1612
+  # 2026-06-27: +0.04 放置再多降 4cm (0.1615 -> 0.2015)
+  # 2026-06-27: 再 +0.02 放置多降 2cm (0.2015 -> 0.2215)
+  # 2026-06-27: -0.01 放置高 1cm (0.2215 -> 0.2115)
+  descend: 0.2115 #0.2215
   # Use normal descend speed first, then extremely slow speed + wiggle for the last bit.
   # 2026-06-19: 0.02 -> 0.016 so the normal-speed descent is a bit longer and the
   # slow/wiggle phase starts slightly later/deeper (total descend unchanged).
@@ -86,10 +98,11 @@ yaw:
   # 2026-06-26: 用 FoundationPose 朝向。注意: 视觉必须在 observe 位拍(pipeline会先回observe),
   # 否则 observe_T_base_tool 对不上、算出的 base 系 yaw 才会"乱跳"(那是采集位姿不对, 非FP问题)。
   use_vision_yaw: true
-  use_planner_grasp_spin: true
-  pick_yaw_offset_deg: -27.12  # 2026-06-26: 同帧相对标定(手摆正确grasp, wrist差-23.48° -> -50.6修正到-27.12)
+  # 2026-06-27: 关掉 grasp_spin —— vision_yaw 已改取绿轴(Y), 直接对准长边, 不需再叠加90°
+  use_planner_grasp_spin: false
+  pick_yaw_offset_deg: -46.02  # 2026-06-27: 两点标定(绿轴取负后) 解出 b; 点1/点2 均吻合(误差~2°)
   use_planner_blueprint_yaw: true
-  place_yaw_offset_deg: 0.0
+  place_yaw_offset_deg: 5.5  # 2026-06-27: place夹爪歪~5.5° -> 摆正(手摆正确wrist 1.7187 vs preplace 1.815, +5.5°)
 
 execution_axis:
   # Temporary field-frame correction: robot left/right currently moves opposite
