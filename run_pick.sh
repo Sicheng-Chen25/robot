@@ -2,6 +2,7 @@
 # 无夹爪版本 (2026-07-01): --gripper-mode none 完全禁用夹爪, 去掉所有其它 --gripper-* 参数
 # 想恢复"有夹爪"版本: bash run_pick_gripper.sh  (或 cp run_pick_gripper.sh run_pick.sh)
 cd /home/i6user/Desktop/robot_lego
+export FASTRTPS_DEFAULT_PROFILES_FILE=/home/i6user/Desktop/robot_lego/fastdds_udp_only.xml  # 禁SHM走UDP修sequence-size崩溃
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 ros2 run my_robot_vision run_auto_pick_pipeline.py \
