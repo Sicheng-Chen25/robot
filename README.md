@@ -6,6 +6,11 @@ the environment creates the required loose parts at deterministic random poses,
 exposes standard control/observation interfaces, and scores the final assembly.
 
 
+The independent Ubuntu robot workspace is preserved under the
+[`ubuntu-workspace-20261020` tag](https://github.com/ma-haha-hehe/robot_korea/tree/ubuntu-workspace-20261020).
+See [installation and runtime requirements](README.md#quick-start) before
+choosing between that development line and the public benchmark on `main`.
+
 ## Quick start
 
 Requires Ubuntu 22.04 with ROS 2 Humble base already installed and its apt
