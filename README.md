@@ -11,9 +11,10 @@ and provides RGB-D interfaces for perception methods. The reference controller
 uses simulated poses and contact forces. It is a baseline for studying execution,
 not a learned policy or a demonstration of real-robot generalization.
 
-[Workbenchmark integration](README.md#import-the-current-workbenchmark-dataset) ·
-[Execution state machine](README.md#import-the-current-workbenchmark-dataset) ·
-[Evaluation guide](README.md#evaluate-and-extend)
+[Installation](#installation) ·
+[Workbenchmark integration](#import-the-current-workbenchmark-dataset) ·
+[Execution and evaluation](src/mj_bridge/BENCHMARK.md) ·
+[Contact model](examples/products/workbenchmark/README.md#contact-model-and-coordinates)
 
 ## Assembly demonstration
 
@@ -67,7 +68,9 @@ Source `enter_sim_env.sh` in each new terminal. If the installed command is not
 on `PATH`, use `python -m mj_bridge.benchmark_cli` in place of `lego-bench`.
 ROS packages come from apt rather than PyPI. A Mac can host the editor while
 these commands run in an Ubuntu SSH session; the simulation process and its
-files then remain on Ubuntu. See the [installation and runtime requirements](README.md#installation).
+files then remain on Ubuntu. Keep that machine awake during execution. Build
+directories, virtual environments and run artifacts belong to the local runtime;
+rebuild on Ubuntu instead of copying build directories from another operating system.
 
 ## Run a first example
 
@@ -115,7 +118,9 @@ not move the target or loose parts. Plastic contact uses compliant ribs and
 friction rather than attachments. Its material parameters are uncalibrated
 simulation settings. Dense contact can consume substantial CPU time; the
 example configuration allows a 3600-second episode budget without changing
-the timestep or acceptance limits. See [contact modeling](examples/products/workbenchmark/README.md).
+the timestep or acceptance limits. See the [contact model and coordinate
+conventions](examples/products/workbenchmark/README.md#contact-model-and-coordinates)
+and [execution criteria](src/mj_bridge/BENCHMARK.md#execution-and-success-criteria).
 
 ## Import the current Workbenchmark dataset
 
@@ -136,6 +141,9 @@ freezes these inputs and hashes, preserves relative XY geometry and the
 recorded starting layout, and explicitly maps the source 20 mm layer spacing
 to the simulator's 19.2 mm spacing. This adaptation is recorded in the import
 manifest. Successful import is a data-integrity check, not an execution result.
+The output directory must be new. Before execution, `--verify-task` checks the
+imported task, frozen snapshots and any accessible source files; when the source
+is unavailable, verification explicitly records reliance on the frozen snapshots.
 
 Select and execute a reproducible Tier 1–3 sample:
 
@@ -155,7 +163,7 @@ The runner uses isolated local ROS domains, freezes source/configuration
 fingerprints, and stops its own workers at the deadline. The default overall
 budget is four hours; `--deadline-utc` sets an absolute timezone-aware deadline.
 Recorded layouts do not change when only the seed changes. Sampling and
-report interpretation are described in the [state-machine guide](README.md#import-the-current-workbenchmark-dataset).
+report interpretation are described in the [evaluation guide](src/mj_bridge/BENCHMARK.md#evaluation-and-reporting).
 
 The older `benchmark_tasks/*.yaml` format has a separate importer:
 
@@ -165,8 +173,9 @@ python scripts/import_workbenchmark.py --repository ../benchmark_lego \
 ```
 
 Use the importer that matches the dataset version. Do not mix current and
-legacy task IDs, layer conventions or evidence. See the
-[integration guide](README.md#import-the-current-workbenchmark-dataset).
+legacy task IDs, layer conventions or evidence. The legacy `recorded` mode
+preserves source XY positions and yaw; omitting it uses seeded loose-parts
+layouts. Neither layout validation nor import proves collision-free robot reachability.
 
 ## Connect an external method
 
@@ -206,7 +215,7 @@ ros2 service call /mj_bridge/result std_srvs/srv/Trigger '{}'
 
 For image-only observations, set `observation:=rgbd`. The optional
 GroundingDINO/SAM/FoundationPose adapter and its installation requirements are
-covered in the [evaluation guide](README.md#evaluate-and-extend). GPU inference and
+covered in the [optional perception guide](src/mj_bridge/BENCHMARK.md#optional-rgb-d-perception). GPU inference and
 real-robot operation require separate validation.
 
 ## Evaluate and extend
@@ -223,8 +232,8 @@ Evaluation distinguishes schema validity, nominal geometry, actual robot
 execution, release/contact quality and final stability. Unit tests and static
 checks do not establish a dataset-wide task success rate. Results must state
 the controller version, exact inputs, observation mode, contact model, base
-position and resource budget. See [evaluation scope](README.md#evaluate-and-extend)
-and [physics criteria](README.md#evaluate-and-extend).
+position and resource budget. See the [evaluation scope](src/mj_bridge/BENCHMARK.md#evaluation-and-reporting)
+and [physics criteria](src/mj_bridge/BENCHMARK.md#execution-and-success-criteria).
 
 `runs/` contains local experiment artifacts and is ignored by Git. A run can
 include scene and input manifests, actual states, phase traces, timing,
@@ -245,7 +254,7 @@ has the standard GitHub job log.
 | `examples/products/` | Small examples, legacy catalog and explicitly named variants |
 | `examples/config/` | Alternative runtime configurations |
 | `examples/validation/` | Input-selection manifest; not execution results |
-| `docs/` | Installation, modeling, integration and evaluation guides |
+| `docs/media/` | Assembly demonstration media and explanatory notes |
 
 Register additional parts through `part_registry.yaml`, visual/collision assets,
 mass and symmetry metadata. Unknown types are rejected. The current baseline
