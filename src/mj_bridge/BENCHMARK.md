@@ -18,7 +18,7 @@ lego-bench run --product examples/products/traffic_light.yaml --seed 42 \
 
 Omit `--executor baseline` to start the ROS environment for an external controller.
 The baseline uses Oracle observations by default. Optional visual inference is
-described in [repository guide](../../README.md#automatic-simulation-validation); GPU inference is not locally validated.
+described in [repository guide](../../README.md#evaluate-and-extend); GPU inference is not locally validated.
 
 ## Episode services
 
@@ -37,5 +37,5 @@ The `physics` mode disables these connections. Snap results do not validate
 physical LEGO deformation or real-robot operation.
 
 Run directories retain the product, initial manifest, scene, final state and
-result. See [repository guide](../../README.md#public-interfaces) for interfaces and
-local measured validation evidence for measured coverage.
+result locally under `runs/`. See [repository guide](../../README.md#connect-an-external-method) for interfaces
+and [repository guide](../../README.md#evaluate-and-extend) for validation commands and interpretation.
