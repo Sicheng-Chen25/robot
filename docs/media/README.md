@@ -2,7 +2,7 @@
 
 [![Looping six-times-speed preview of five-brick Tier 3 assembly](workbenchmark-tier3-preview.gif)](workbenchmark-tier3-demo.mp4)
 
-[Watch or download the MP4](https://raw.githubusercontent.com/ma-haha-hehe/robot_korea/main/docs/media/workbenchmark-tier3-demo.mp4)
+[Watch or download the MP4](https://raw.githubusercontent.com/WorkBenchMark/robot/main/docs/media/workbenchmark-tier3-demo.mp4)
 
 | Item | Description |
 |---|---|

@@ -20,7 +20,7 @@ not a learned policy or a demonstration of real-robot generalization.
 
 [![Looping six-times-speed preview of five-brick Tier 3 assembly](docs/media/workbenchmark-tier3-preview.gif)](docs/media/workbenchmark-tier3-demo.mp4)
 
-[Watch or download the video](https://raw.githubusercontent.com/ma-haha-hehe/robot_korea/main/docs/media/workbenchmark-tier3-demo.mp4)
+[Watch or download the video](https://raw.githubusercontent.com/WorkBenchMark/robot/main/docs/media/workbenchmark-tier3-demo.mp4)
 · [Demonstration details](docs/media/README.md)
 
 The reference controller assembles the five-brick Tier 3 task
@@ -47,6 +47,17 @@ This repository contains the simulation software and representative product
 YAMLs. The complete, versioned task collection and its images belong to
 [`benchmark_lego`](https://github.com/ma-haha-hehe/benchmark_lego).
 
+## Archived UR5 hardware workspace
+
+The [`ubuntu-workspace-20261020` tag](https://github.com/WorkBenchMark/robot/tree/ubuntu-workspace-20261020)
+preserves the earlier UR5 hardware workspace. It includes the
+[MoveIt / URScript executor](https://github.com/WorkBenchMark/robot/blob/ubuntu-workspace-20261020/src/panda_pick/src/cpp_pick_node_ur5.cpp),
+[UR5 launch configuration](https://github.com/WorkBenchMark/robot/blob/ubuntu-workspace-20261020/src/panda_pick/launch/run_ur5.launch.py),
+gripper adapters and the camera-to-execution pipeline. The current `main` branch
+contains the Panda / MuJoCo benchmark. The hardware archive retains its original
+dependencies and calibration requirements; it has not been revalidated as part
+of this simulation release.
+
 ## Installation
 
 Use Ubuntu 22.04 with ROS 2 Humble installed and its apt repository configured.
@@ -55,8 +66,8 @@ The simulator depends on MuJoCo 3.11.0; Python dependencies are pinned in
 `sudo` for system packages and creates a local `.venv`.
 
 ```bash
-git clone https://github.com/ma-haha-hehe/robot_korea.git
-cd robot_korea
+git clone https://github.com/WorkBenchMark/robot.git
+cd robot
 bash install_sim_system_deps.sh
 source enter_sim_env.sh
 colcon build --base-paths src/mj_bridge --packages-select mj_bridge --symlink-install
@@ -241,10 +252,11 @@ per-part errors and a summary. Keep complete local outcomes when comparing
 methods, including timeouts and unfinished cases; the source distribution
 does not bundle individual execution logs.
 
-Routine checks run locally. The GitHub Actions workflow is available only
-through manual `workflow_dispatch`; it does not run on pushes or pull requests
-and does not upload experiment artifacts. A manually started Actions run still
-has the standard GitHub job log.
+Routine checks run locally. GitHub Actions is disabled for this organization
+repository. The current workflow definition is retained for optional manual
+`workflow_dispatch` validation if an administrator enables Actions; it does not
+run on pushes or pull requests and does not upload experiment artifacts.
+A manually started Actions run has the standard GitHub job log.
 
 | Location | Purpose |
 |---|---|
@@ -267,5 +279,6 @@ controller limits and validation rather than direct use of simulation commands.
 The public benchmark software and included Panda model use Apache-2.0; see
 [`LICENSE`](LICENSE). FoundationPose has a separate NVIDIA license restricted
 to non-commercial research/evaluation and must be installed separately.
-Hardware SDK binaries, model weights, caches and real-robot data are excluded.
+Hardware SDK binaries, model weights, caches and real-robot data are excluded
+from the current release tree.
 See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for component details.
